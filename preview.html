@@ -138,7 +138,42 @@ header .nav { height:auto; min-height:115px; }
  header nav#nav a:focus-visible{outline:2px solid #1557b8;}
  header .nav-cta{display:none;}
 }
-</style></head>
+</style><style>
+/* One consistent mobile header and dropdown on every page */
+@media (max-width:850px){
+ header .wrap.nav, header .nav{
+   display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+   align-items:center !important; justify-content:space-between !important;
+   position:relative !important; gap:12px !important;
+   min-height:100px !important; height:auto !important; padding-top:8px !important; padding-bottom:8px !important;
+ }
+ header .nav > a:first-child{flex:0 1 auto;min-width:0;display:block;}
+ header .club-logo{width:150px !important;height:98px !important;max-width:100%;object-fit:contain !important;}
+ header button.menu{
+   display:inline-flex !important;align-items:center !important;justify-content:center !important;
+   position:relative !important; margin:0 0 0 auto !important;flex:0 0 auto !important;
+   min-width:108px !important;min-height:46px !important;padding:11px 15px !important;
+   font:700 15px/1.2 Arial,sans-serif !important;letter-spacing:.02em !important;
+   color:#102b4c !important;background:#fff !important;border:1px solid #cbd5e1 !important;
+   border-radius:8px !important;box-shadow:none !important;cursor:pointer !important;
+ }
+ header nav#nav{
+   display:none !important;position:absolute !important;top:100% !important;right:0 !important;left:auto !important;
+   width:min(360px,calc(100vw - 24px)) !important;max-width:calc(100vw - 24px) !important;
+   margin:0 !important;padding:8px 12px 14px !important;box-sizing:border-box !important;
+   flex-direction:column !important;align-items:stretch !important;justify-content:flex-start !important;
+   gap:0 !important;background:#fff !important;border:1px solid #d9e0ea !important;
+   border-radius:0 0 10px 10px !important;box-shadow:0 12px 28px rgba(16,43,76,.16) !important;
+   z-index:100 !important;
+ }
+ header nav#nav.open{display:flex !important;}
+ header nav#nav a{display:block !important;width:100% !important;box-sizing:border-box !important;
+   padding:13px 12px !important;color:#102b4c !important;text-align:left !important;
+   border-bottom:1px solid #eef1f5 !important;white-space:normal !important;}
+ header nav#nav a:last-child{border-bottom:0 !important;}
+}
+</style>
+</head>
 <body>
 <header>
 <div class="wrap nav">
@@ -372,19 +407,12 @@ body { background:#f3f5f8; color:#15263b; }
  const btn=document.querySelector('header .menu');
  if(!nav||!btn)return;
  btn.setAttribute('aria-controls','nav');
- btn.setAttribute('aria-expanded',String(nav.classList.contains('open')));
+ nav.classList.remove('open');btn.setAttribute('aria-expanded','false');
  function setOpen(open){nav.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));}
  btn.removeAttribute('onclick');
  btn.addEventListener('click',function(){setOpen(!nav.classList.contains('open'));});
- // Keep the mobile navigation available when changing pages, particularly THE CLUB.
- try{if(sessionStorage.getItem('bradford-mobile-menu-next')==='yes' && matchMedia('(max-width:850px)').matches){setOpen(true);}sessionStorage.removeItem('bradford-mobile-menu-next');}catch(e){}
- nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){
-   if(matchMedia('(max-width:850px)').matches){
-     const target=new URL(a.href,location.href);
-     if(target.pathname!==location.pathname){try{sessionStorage.setItem('bradford-mobile-menu-next','yes');}catch(e){}}
-     // Don't collapse the menu just because a section or page was selected.
-   }
- });});
+ // Only open when the visitor taps MENU; close after choosing a destination.
+ nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setOpen(false);});});
 })();
 </script>
 </body></html>
