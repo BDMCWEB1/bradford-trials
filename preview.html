@@ -127,6 +127,17 @@ header .nav { height:auto; min-height:115px; }
 #embedded-acu80 .contact-panel h2{font-size:clamp(24px,4vw,34px);color:#25282b;margin:0 0 14px}
 #embedded-acu80 .contact-panel p{color:#4d555c;line-height:1.6;margin:0 0 6px}
 #embedded-acu80 .contact-panel a:hover{filter:brightness(.9)}
+</style><style>
+/* Consistent, accessible mobile navigation on every page */
+@media (max-width:850px){
+ header .nav{position:relative;flex-wrap:wrap;justify-content:space-between;height:auto;min-height:94px;gap:8px;}
+ header .menu{display:block;color:#102b4c;border:1px solid #cbd5e1;background:#fff;cursor:pointer;}
+ header nav#nav{display:none;position:static;order:5;flex-basis:100%;width:100%;background:#fff;border-top:1px solid #d9e0ea;border-bottom:0;padding:12px 4px 18px;flex-direction:column;align-items:stretch;gap:0;}
+ header nav#nav.open{display:flex;}
+ header nav#nav a{display:block;padding:12px 10px;color:#102b4c!important;border-bottom:1px solid #eef1f5;}
+ header nav#nav a:focus-visible{outline:2px solid #1557b8;}
+ header .nav-cta{display:none;}
+}
 </style></head>
 <body>
 <header>
@@ -343,9 +354,7 @@ body { background:#f3f5f8; color:#15263b; }
 <section id="membership"><div class="wrap"><div class="notice"><div><div class="kicker">Get involved</div><h3>Interested in joining Bradford Trials?</h3><p>Find out about the club, membership and how to get involved in motorcycle trials in Yorkshire.</p><p style="margin-top:14px"><a href="#membership" onclick="event.preventDefault();alert('The online joining link will be available soon.');" style="color:#1557b8;font-weight:800;text-decoration:underline;text-underline-offset:4px">JOIN THE CLUB CLICK HERE ↗</a></p></div><a class="btn" href="#contact-page">MEMBERSHIP ENQUIRIES ↗</a></div></div></section>
 </main>
 <footer><div class="wrap footer-inner"><div class="footer-brand">BRADFORD <span>TRIALS</span> · YORKSHIRE</div><div>Motorcycle Trials Club</div><div>© Bradford Trials · Website preview</div></div></footer>
-<script>
-document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
-</script>
+
 <script>
 (function(){
  const about=document.getElementById('embedded-about');
@@ -356,4 +365,26 @@ document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>doc
  function update(){const show=location.hash==='#about-page';const showContact=location.hash==='#contact-page';const showAcu80=location.hash==='#acu80-page';about.style.display=show?'block':'none';contact.style.display=showContact?'block':'none';acu80.style.display=showAcu80?'block':'none';main.style.display=(show||showContact||showAcu80)?'none':'';footer.style.display=(show||showContact||showAcu80)?'none':'';if(show||showContact||showAcu80){window.scrollTo(0,0);}else if(location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target){requestAnimationFrame(()=>target.scrollIntoView({behavior:'smooth',block:'start'}));}}}
  window.addEventListener('hashchange',update);update();
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+ const nav=document.getElementById('nav');
+ const btn=document.querySelector('header .menu');
+ if(!nav||!btn)return;
+ btn.setAttribute('aria-controls','nav');
+ btn.setAttribute('aria-expanded',String(nav.classList.contains('open')));
+ function setOpen(open){nav.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));}
+ btn.removeAttribute('onclick');
+ btn.addEventListener('click',function(){setOpen(!nav.classList.contains('open'));});
+ // Keep the mobile navigation available when changing pages, particularly THE CLUB.
+ try{if(sessionStorage.getItem('bradford-mobile-menu-next')==='yes' && matchMedia('(max-width:850px)').matches){setOpen(true);}sessionStorage.removeItem('bradford-mobile-menu-next');}catch(e){}
+ nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){
+   if(matchMedia('(max-width:850px)').matches){
+     const target=new URL(a.href,location.href);
+     if(target.pathname!==location.pathname){try{sessionStorage.setItem('bradford-mobile-menu-next','yes');}catch(e){}}
+     // Don't collapse the menu just because a section or page was selected.
+   }
+ });});
+})();
+</script>
+</body></html>
